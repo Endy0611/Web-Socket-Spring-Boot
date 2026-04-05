@@ -1,46 +1,93 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0">
-    <title>Spring Boot WebSocket Chat Application</title>
-    <link rel="stylesheet" href="/css/main.css" />
+    <title>ChatRoom</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'DM Sans', sans-serif; }
+        .hidden { display: none !important; }
+        #messageArea { overflow-y: auto; }
+        .chat-message { position: relative; padding-left: 52px; }
+        .chat-message i {
+            position: absolute; left: 0; top: 0;
+            width: 38px; height: 38px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-style: normal; font-weight: 600;
+            color: #fff; font-size: 14px; text-transform: uppercase;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        #messageArea li { animation: fadeIn 0.2s ease; }
+    </style>
 </head>
-<body>
-<noscript>
-    <h2>Sorry! Your browser doesn't support Javascript</h2>
-</noscript>
+<body class="bg-[#0f0f13] text-slate-100 h-screen overflow-hidden">
 
-<div id="username-page">
-    <div class="username-page-container">
-        <h1 class="title">Type your username to enter the Chatroom</h1>
+<!-- USERNAME PAGE -->
+<div id="username-page" class="h-full flex items-center justify-center"
+     style="background: radial-gradient(ellipse 60% 50% at 20% 40%, rgba(124,106,247,0.12), transparent 60%), radial-gradient(ellipse 50% 40% at 80% 70%, rgba(94,234,212,0.07), transparent 60%), #0f0f13;">
+
+    <div class="bg-[#1a1a24] border border-[#2e2e40] rounded-3xl p-10 w-full max-w-md shadow-2xl">
+
+        <div class="flex items-center gap-2 mb-8">
+            <span class="w-2.5 h-2.5 rounded-full bg-violet-500 animate-pulse shadow-[0_0_8px_rgba(139,92,246,0.8)]"></span>
+            <span class="text-base font-semibold text-slate-200 tracking-tight">ChatRoom</span>
+        </div>
+
+        <h1 class="text-2xl font-semibold text-white mb-1">Join the chat</h1>
+        <p class="text-sm text-slate-500 mb-8">Enter a username to start chatting with others.</p>
+
         <form id="usernameForm" name="usernameForm">
-            <div class="form-group">
-                <input type="text" id="name" placeholder="Username" autocomplete="off" class="form-control" />
-            </div>
-            <div class="form-group">
-                <button type="submit" class="accent username-submit">Start Chatting</button>
-            </div>
+            <input
+                    type="text" id="name" placeholder="Your username" autocomplete="off"
+                    class="w-full bg-[#22222f] border border-[#2e2e40] rounded-xl px-4 py-3 text-sm text-slate-100 placeholder-slate-600 outline-none focus:border-violet-500 focus:ring-1 focus:ring-violet-500 transition mb-4"
+            />
+            <button type="submit"
+                    class="w-full bg-violet-600 hover:bg-violet-500 active:scale-95 text-white font-medium py-3 rounded-xl text-sm transition-all shadow-lg shadow-violet-900/30">
+                Start Chatting →
+            </button>
         </form>
     </div>
 </div>
 
-<div id="chat-page" class="hidden">
-    <div class="chat-container">
-        <div class="chat-header">
-            <h2>Spring WebSocket Chat Demo - By Alibou</h2>
+<!-- CHAT PAGE -->
+<div id="chat-page" class="hidden h-full flex items-center justify-center px-4 py-6"
+     style="background:#0f0f13;">
+
+    <div class="bg-[#1a1a24] border border-[#2e2e40] rounded-3xl w-full max-w-2xl flex flex-col shadow-2xl overflow-hidden"
+         style="height: calc(100vh - 48px); max-height: 700px;">
+
+        <!-- Header -->
+        <div class="flex items-center justify-between px-6 py-4 border-b border-[#2e2e40] shrink-0">
+            <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-teal-400 animate-pulse shadow-[0_0_8px_rgba(45,212,191,0.8)]"></span>
+                <h2 class="text-sm font-semibold text-slate-100">Spring WebSocket Chat</h2>
+            </div>
+            <span class="text-xs text-slate-600">by EndySii</span>
         </div>
-        <div class="connecting">
+
+        <!-- Connecting -->
+        <div class="connecting text-center text-xs text-slate-500 py-2 border-b border-[#2e2e40] shrink-0">
             Connecting...
         </div>
-        <ul id="messageArea">
 
+        <!-- Messages -->
+        <ul id="messageArea" class="flex-1 overflow-y-auto px-6 py-4 space-y-4 list-none">
         </ul>
-        <form id="messageForm" name="messageForm">
-            <div class="form-group">
-                <div class="input-group clearfix">
-                    <input type="text" id="message" placeholder="Type a message..." autocomplete="off" class="form-control"/>
-                    <button type="submit" class="primary">Send</button>
-                </div>
+
+        <!-- Input -->
+        <form id="messageForm" name="messageForm" class="px-6 py-4 border-t border-[#2e2e40] shrink-0">
+            <div class="flex gap-3">
+                <input type="text" id="message" placeholder="Type a message..." autocomplete="off"
+                       class="flex-1 bg-[#22222f] border border-[#2e2e40] rounded-xl px-4 py-3 text-sm text-slate-100 placeholder-slate-600 outline-none focus:border-violet-500 focus:ring-1 focus:ring-violet-500 transition"
+                />
+                <button type="submit"
+                        class="bg-violet-600 hover:bg-violet-500 active:scale-95 text-white font-medium px-5 py-3 rounded-xl text-sm transition-all shadow-lg shadow-violet-900/30">
+                    Send
+                </button>
             </div>
         </form>
     </div>
@@ -48,6 +95,7 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/sockjs-client/1.1.4/sockjs.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/stomp.js/2.3.3/stomp.min.js"></script>
-<script src="/js/main.js"></script>
+<script src="/js/main.js">
+</script>
 </body>
 </html>
